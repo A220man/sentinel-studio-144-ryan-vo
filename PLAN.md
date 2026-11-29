@@ -62,6 +62,8 @@ Acceptance:
 - Explanations labeled advisory, grounded in findings
 - Configurable provider/model/endpoint
 
+Implementation: `backend/app/services/llm_agent.py (format_findings_for_llm, generate_advisory_explanation)`, `backend/app/api/routes/llm.py (chat_complete with findings support)`, `backend/app/schemas/llm.py (LLMFinding, LLMFindingsSummary models)`
+
 ### review-workflows — Three complete review workflows
 
 Status: planned

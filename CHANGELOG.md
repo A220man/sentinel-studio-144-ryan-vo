@@ -1,6 +1,26 @@
 # Changelog
 
+## 1.8.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.7.0 — work-in-progress checkpoint
+## [1.7.1] - 2026-11-29
+
+### Added
+- `format_findings_for_llm()` function in `backend/app/services/llm_agent.py` formats code review findings into LLM-prompt-friendly text
+- `generate_advisory_explanation()` function in `backend/app/services/llm_agent.py` generates LLM-powered advisory explanations grounded in findings
+- `LLMFinding` and `LLMFindingsSummary` models in `backend/app/schemas/llm.py` for findings input to chat completion
+- `format_findings_for_llm_fallback()` in `backend/app/api/routes/llm.py` for formatting findings without AnalysisFinding dependency
+- Opt-in advisory explanations in `/llm/chat-complete` endpoint - when findings are provided, the LLM generates grounded advisory text labeled as `advisory: true` and `grounded: true`
+- Provider errors surfaced clearly via `LLMProviderError` in both adapter and route layers
+
+### Changed
+- Updated `chat_complete()` in `backend/app/api/routes/llm.py` to accept optional `findings` parameter
+- Enhanced `LLMChatCompletionResponse` to reflect advisory/grounded status based on findings input
+
+### Fixed
+- Graceful error handling when LLM provider keys are invalid - `LLMProviderError` is raised with clear message
 
 Partial code published for continued development. Known issues: STATUS.md.
 

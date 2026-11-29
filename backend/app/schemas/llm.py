@@ -79,3 +79,28 @@ class ProviderConfigResponse(BaseModel):
     model: str = Field(..., description="Model identifier")
     endpoint: Optional[str] = Field(None, description="Configured endpoint URL")
     available: bool = Field(True, description="Provider is available/configured")
+
+class LLMFinding(BaseModel):
+    """A code review finding summarized for LLM grounding."""
+    rule_id: str = Field(..., description="Unique rule identifier")
+    rule_name: str = Field(..., description="Name of the rule that triggered the finding")
+    description: str = Field(..., description="Description of the issue")
+    severity: str = Field(..., description="Severity level (critical, high, medium, low, info)")
+    category: str = Field(..., description="Category of the issue (bug, security, maintainability, etc.)")
+    file_path: str = Field(..., description="Source file path")
+    line_start: int = Field(..., description="Starting line number")
+    line_end: int = Field(..., description="Ending line number")
+    matched_text: str = Field("", description="Code snippet that triggered the finding")
+
+    class Config:
+        from_attributes = True
+
+
+class LLMFindingsSummary(BaseModel):
+    """Summary of code review findings for LLM grounding."""
+    findings: List[LLMFinding] = Field(
+        default_factory=list, description="List of code review findings"
+    )
+    has_findings: bool = Field(
+        default=False, description="Whether any findings were provided"
+    )
