@@ -206,3 +206,87 @@ def get_adapter(
     if adapter_class is None:
         raise ValueError(f"Unknown LLM provider: {provider}")
     return adapter_class(api_key=api_key, endpoint=endpoint, model=model)
+
+def format_findings_for_llm(findings):
+    """Format code review findings into an LLM prompt.
+    
+    Takes AnalysisFinding objects and produces a structured text block
+    that can be passed to an LLM for generating advisory explanations.
+    The output is grounded in the actual findings with rule IDs, severities,
+    and line references.
+    """
+    if not findings:
+        return "No code review findings to ground the explanation."
+    
+    sections = []
+    severity_emoji_map = {
+        "critical": "🔴",
+        "high": "🟠",
+        "medium": "🟡",
+        "low": "🟢",
+        "info": "🔵",
+    }
+    for f in findings:
+        emoji = severity_emoji_map.get(f.severity.value, "⚪")
+        # Build each finding section using string concatenation to avoid f-string/ triple-quote issues
+        lines_parts = [
+            "--- Finding ---",
+            f"Rule ID: {f.rule_id}",
+            f"Rule Name: {f.rule_name}",
+            f"Severity: {emoji} {f.severity.value}",
+            f"Category: {f.category.value}",
+            f"File: {f.file_path}:{f.line_start}-{f.line_end}",
+            f"Description: {f.description}",
+            f"Matched text: {f.matched_text}",
+        ]
+        section = "\n".join(lines_parts)
+        sections.append(section)
+    
+    return "\n\n".join(sections)
+
+
+
+def generate_advisory_explanation(findings, provider="openai", model="gpt-4o-mini", api_key="", endpoint=""):
+    """Generate an LLM-powered advisory explanation grounded in code findings.
+    
+    Uses the LLM adapter to produce an explanation that:
+    - Is labeled as 'advisory'
+    - Is grounded in the actual findings
+    - Provides actionable recommendations
+    - Labels each recommendation as grounded or speculative
+    """
+    from app.services.llm_agent import LLMProviderError, get_adapter
+    
+    # Format findings for the prompt
+    findings_text = format_findings_for_llm(findings)
+    
+    # Get the adapter
+    adapter = get_adapter(provider, api_key, endpoint, model)
+    
+    # Build system prompt
+    system_prompt = """You are a code review assistant providing advisory explanations for static analysis findings.
+    
+    Your explanations must:
+    1. Be labeled as 'advisory' - note that these are recommendations, not definitive defects
+    2. Be grounded in the actual findings provided - reference rule IDs, severities, and file locations
+    3. Provide actionable recommendations for fixing each issue
+    4. Distinguish between findings that are definite defects vs. potential concerns
+    5. End with a summary of the total findings and confidence level
+    """
+    
+    # Build user prompt by concatenating system prompt and findings
+    user_prompt = system_prompt + "\n\nGrounding findings:\n" + findings_text + "\n\nGenerate an advisory explanation for each finding, following the guidelines above."
+    
+    try:
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ]
+        content = adapter.chat_complete(messages=messages, temperature=0.0, max_tokens=1000)
+        return content
+    except LLMProviderError as e:
+        raise LLMProviderError(f"LLM provider error during advisory generation: {e}") from e
+    except Exception as e:
+        raise LLMProviderError(f"Unexpected error generating advisory explanation: {e}") from e
+
+
