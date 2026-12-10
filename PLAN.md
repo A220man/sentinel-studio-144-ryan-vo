@@ -64,6 +64,8 @@ Acceptance:
 
 Implementation: `backend/app/services/llm_agent.py (format_findings_for_llm, generate_advisory_explanation)`, `backend/app/api/routes/llm.py (chat_complete with findings support)`, `backend/app/schemas/llm.py (LLMFinding, LLMFindingsSummary models)`
 
+Tests: `tests/test_llm_format.py`, `tests/test_llm_fallback_format.py`, `tests/test_llm_route.py`
+
 ### review-workflows — Three complete review workflows
 
 Status: planned

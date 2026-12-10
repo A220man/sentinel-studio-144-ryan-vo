@@ -47,6 +47,18 @@ class LLMChatCompletionRequest(BaseModel):
     max_tokens: Optional[int] = Field(
         None, ge=1, description="Maximum tokens in response"
     )
+    provider: Optional[str] = Field(
+        None, description="LLM provider name: openai, anthropic, gemini, ollama"
+    )
+    model: str = Field(
+        ..., description="Model identifier string"
+    )
+    api_key: Optional[str] = Field(
+        None, description="API key for the provider"
+    )
+    endpoint: Optional[str] = Field(
+        None, description="Custom endpoint URL for OpenAI-compatible or self-hosted providers"
+    )
 
     @validator("messages")
     def messages_must_not_be_empty(cls, v: List[LLMChatMessage]) -> List[LLMChatMessage]:
