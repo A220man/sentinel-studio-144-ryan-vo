@@ -122,7 +122,6 @@ async def chat_complete(
     try:
         if findings and findings.has_findings:
             # Generate advisory explanation grounded in findings
-            from app.services.llm_agent import format_findings_for_llm_fallback
 
             # Format findings for the prompt
             findings_text = format_findings_for_llm_fallback(findings.findings)

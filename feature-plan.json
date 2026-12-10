@@ -121,7 +121,11 @@
         "backend/app/api/routes/llm.py (chat_complete with findings support)",
         "backend/app/schemas/llm.py (LLMFinding, LLMFindingsSummary models)"
       ],
-      "tests": []
+      "tests": [
+        "tests/test_llm_format.py",
+        "tests/test_llm_fallback_format.py",
+        "tests/test_llm_route.py"
+      ]
     },
     {
       "id": "review-workflows",
