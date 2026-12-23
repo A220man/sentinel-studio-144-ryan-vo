@@ -19,7 +19,7 @@ class LLMAdapter(ABC):
         self.model = model
 
     @abstractmethod
-    def chat_complete(
+    async def chat_complete(
         self,
         messages: List[Dict[str, str]],
         temperature: float = 0.0,
@@ -41,7 +41,7 @@ class OpenAIAdapter(LLMAdapter):
         super().__init__(api_key, endpoint, model)
         self.client = openai.OpenAI(base_url=endpoint.rstrip("/") + "/v1", api_key=api_key)
 
-    def chat_complete(
+    async def chat_complete(
         self,
         messages: List[Dict[str, str]],
         temperature: float = 0.0,
@@ -72,7 +72,7 @@ class AnthropicAdapter(LLMAdapter):
         import anthropic
         self.client = anthropic.Anthropic(api_key=api_key, base_url=endpoint.rstrip("/") if endpoint else None)
 
-    def chat_complete(
+    async def chat_complete(
         self,
         messages: List[Dict[str, str]],
         temperature: float = 0.0,
@@ -121,7 +121,7 @@ class GeminiAdapter(LLMAdapter):
             genai.configure(endpoint=self.endpoint)
         self.model = genai.GenerativeModel(self.model)
 
-    def chat_complete(
+    async def chat_complete(
         self,
         messages: List[Dict[str, str]],
         temperature: float = 0.0,
@@ -164,7 +164,7 @@ class OllamaAdapter(LLMAdapter):
         self.endpoint = endpoint.rstrip("/") if endpoint else "http://localhost:11434"
         self.client = ollama
 
-    def chat_complete(
+    async def chat_complete(
         self,
         messages: List[Dict[str, str]],
         temperature: float = 0.0,
