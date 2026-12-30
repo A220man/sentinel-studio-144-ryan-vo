@@ -145,14 +145,14 @@ Your explanations must:
             ]
 
             try:
-                content = adapter.chat_complete(messages=messages, temperature=0.0, max_tokens=1000)
+                content = await adapter.chat_complete(messages=messages, temperature=0.0, max_tokens=1000)
             except LLMProviderError as e:
                 raise HTTPException(status_code=502, detail=str(e))
             except Exception as e:
                 raise HTTPException(status_code=502, detail=f"Advisory explanation generation failed: {e}")
         else:
             # Standard chat completion without findings grounding
-            content = adapter.chat_complete(
+            content = await adapter.chat_complete(
                 messages=openai_messages,
                 temperature=request.temperature,
                 max_tokens=request.max_tokens,
